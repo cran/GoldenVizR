@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>How GoldenVizR Checks Work</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">How GoldenVizR Checks Work</h1>
+
+
+
+<p>GoldenVizR checks <code>ggplot2</code> objects by reading plot
+metadata and built plot data. It does not inspect a rendered chart image
+with computer vision.</p>
+<p>The goal is to catch common issues early and make review more
+systematic. The result is still heuristic: some visualization decisions
+require human judgment.</p>
+<div id="inspection-pipeline" class="section level2">
+<h2>Inspection pipeline</h2>
+<p>When you call <code>analyze_plot(plot)</code>, GoldenVizR:</p>
+<ol style="list-style-type: decimal">
+<li>Confirms that <code>plot</code> is a <code>ggplot2</code> plot.</li>
+<li>Builds the plot with <code>ggplot2</code> internals so layer data
+can be inspected.</li>
+<li>Extracts labels, titles, captions, scales, guides, layers, geoms,
+facets, coordinates, theme hints, and plotted data summaries.</li>
+<li>Converts those observations into an inspection list.</li>
+<li>Runs the 25 ordered GoldenVizR rule checks.</li>
+<li>Returns a <code>goldenviz_report</code> with
+<code>plot_summary</code>, <code>rule_results</code>,
+<code>status_counts</code>, and <code>summary</code>.</li>
+</ol>
+</div>
+<div id="status-logic" class="section level2">
+<h2>Status logic</h2>
+<p>Each rule returns one status:</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>PASS</code></td>
+<td>The available inspection data satisfied the rule.</td>
+</tr>
+<tr class="even">
+<td><code>WARNING</code></td>
+<td>GoldenVizR found a likely issue or improvement opportunity.</td>
+</tr>
+<tr class="odd">
+<td><code>FAIL</code></td>
+<td>GoldenVizR found a stronger integrity, accessibility, scale, or
+encoding issue.</td>
+</tr>
+<tr class="even">
+<td><code>INFO</code></td>
+<td>GoldenVizR did not have enough evidence to make a responsible
+judgment.</td>
+</tr>
+</tbody>
+</table>
+<p>The report-level status is derived from the rule statuses:</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Report status</th>
+<th>How it is chosen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>fail</code></td>
+<td>At least one rule returned <code>FAIL</code>.</td>
+</tr>
+<tr class="even">
+<td><code>warning</code></td>
+<td>No failures, but at least one rule returned
+<code>WARNING</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>pending_checks</code></td>
+<td>No failures or warnings, but at least one rule returned
+<code>INFO</code>.</td>
+</tr>
+<tr class="even">
+<td><code>pass</code></td>
+<td>All assessed rules returned <code>PASS</code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="evidence-used-by-the-rules" class="section level2">
+<h2>Evidence used by the rules</h2>
+<p>GoldenVizR uses evidence that can be read from a <code>ggplot2</code>
+object, including:</p>
+<ul>
+<li>title, subtitle, caption, axis labels, and scale labels</li>
+<li>mapped aesthetics such as <code>x</code>, <code>y</code>,
+<code>colour</code>, <code>fill</code>, <code>shape</code>,
+<code>size</code>, and <code>linetype</code></li>
+<li>layer count, geom types, visible data rows, point count, and missing
+values</li>
+<li>legend mappings, guide settings, legend titles, and legend
+labels</li>
+<li>theme hints such as text size, grid visibility, and legend
+position</li>
+<li>coordinate and scale hints, including zero-baseline situations</li>
+<li>data summaries that can indicate overplotting, outliers, dense
+encodings, or limited context</li>
+</ul>
+<p>GoldenVizR is conservative. If the plot object does not expose enough
+evidence, the rule should return <code>INFO</code> instead of pretending
+to know.</p>
+</div>
+<div id="current-rule-behavior" class="section level2">
+<h2>Current rule behavior</h2>
+<p>The table below documents the current implemented behavior. It
+describes the evidence GoldenVizR uses and the normal conditions that
+lead to each status.</p>
+<section class="gv-rules-family gv-check-family">
+<h2 class="gv-rules-family-title">Completeness</h2>
+<table class="gv-check-table">
+<colgroup>
+<col class="gv-check-col-rule" />
+<col class="gv-check-col-evidence" />
+<col class="gv-check-col-status" />
+<col class="gv-check-col-status" />
+<col class="gv-check-col-status" />
+<col class="gv-check-col-status" />
+</colgroup>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Evidence inspected</th>
+<th>PASS</th>
+<th>WARNING</th>
+<th>FAIL</th>
+<th>INFO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<span class="gv-rule-number">R1</span>
+<span class="gv-rule-name">Clear title</span>
+</td>
+<td><code>title</code> label</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>Title text is present.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Title field exists but is empty.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Title field is unavailable.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R2</span>
+<span class="gv-rule-name">Axis labels</span>
+</td>
+<td><code>x_label</code>, <code>y_label</code></td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>Both axis labels are present.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>One or both labels appear missing.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Axis label fields are unavailable.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R3</span>
+<span class="gv-rule-name">Missing values and gaps</span>
+</td>
+<td>Missing-value and gap signals from built data</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>No missing values or gaps were reported.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Missing values or gaps were found.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Missing-value information is unavailable.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R4</span>
+<span class="gv-rule-name">Legend clarity</span>
+</td>
+<td>Mapped legend aesthetics, guide settings, legend title, legend labels</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>A legend appears to have usable title or label text.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>A legend is present but lacks clear text.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not currently used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>No legend evidence is available. This can mean no legend is needed, or that the current metadata does not expose enough legend information.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R5</span>
+<span class="gv-rule-name">Source and context</span>
+</td>
+<td>Caption, subtitle-like context, source fields</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>A caption or source/context field is present.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Not currently used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>No source/context field is available.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R6</span>
+<span class="gv-rule-name">Annotation for key message</span>
+</td>
+<td>Annotation layers and key-message need signals</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>Annotation is present, or no annotation need was reported.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>A key-message annotation appears needed but missing.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Annotation need cannot be determined.</p>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="gv-rules-family gv-check-family">
+<h2 class="gv-rules-family-title">Readability</h2>
+<table class="gv-check-table">
+<colgroup>
+<col class="gv-check-col-rule" />
+<col class="gv-check-col-evidence" />
+<col class="gv-check-col-status" />
+<col class="gv-check-col-status" />
+<col class="gv-check-col-status" />
+<col class="gv-check-col-status" />
+</colgroup>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Evidence inspected</th>
+<th>PASS</th>
+<th>WARNING</th>
+<th>FAIL</th>
+<th>INFO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<span class="gv-rule-number">R7</span>
+<span class="gv-rule-name">Readable text</span>
+</td>
+<td>Theme text size and related text metadata</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>Text size appears readable.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Explicit text size appears small.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Text-size information is unavailable.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R8</span>
+<span class="gv-rule-name">Accessible color choices</span>
+</td>
+<td>Color count and palette accessibility signals</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>Palette is reported accessible.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Many colors are used and should be reviewed.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Palette is reported inaccessible.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Color accessibility cannot be assessed.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R9</span>
+<span class="gv-rule-name">Avoid clutter</span>
+</td>
+<td>Layer count, mark count, clutter score</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>No high clutter signal was reported.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Many layers, marks, or clutter signals are present.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Clutter evidence is unavailable.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R10</span>
+<span class="gv-rule-name">Grid and guide balance</span>
+</td>
+<td>Gridline and guide metadata</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>Grid/guide information appears acceptable.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Grid or guide balance may need review.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Grid/guide evidence is unavailable.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R11</span>
+<span class="gv-rule-name">Consistent formatting</span>
+</td>
+<td>Formatting consistency signal</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>Formatting is reported consistent.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Formatting is reported inconsistent.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Formatting consistency cannot be assessed.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R12</span>
+<span class="gv-rule-name">Appropriate chart type</span>
+</td>
+<td>Geom type, mapped data, chart-type plausibility signal</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>Chart type information appears plausible or available.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Chart type is reported potentially inappropriate.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Chart-type evidence is unavailable.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R13</span>
+<span class="gv-rule-name">Readable scale labels</span>
+</td>
+<td>Scale labels and scale readability signal</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>Scale labels appear readable.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Scale labels are reported hard to read.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Scale-label evidence is unavailable.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R14</span>
+<span class="gv-rule-name">Overplotting management</span>
+</td>
+<td>Point count and overplotting signal</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>No overplotting signal was reported.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Dense point layers may need transparency, aggregation, jitter, or binning.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Overplotting evidence is unavailable.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R15</span>
+<span class="gv-rule-name">Direct labeling when useful</span>
+</td>
+<td>Legend size, direct-label signal, direct-label usefulness signal</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>Direct labels are reported.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Direct labels may improve readability.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Direct-labeling need cannot be determined.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R16</span>
+<span class="gv-rule-name">Visual hierarchy</span>
+</td>
+<td>Title/text hierarchy and hierarchy signal</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>Visual hierarchy information is supplied and not weak.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Visual hierarchy is reported weak.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Hierarchy evidence is unavailable.</p>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="gv-rules-family gv-check-family">
+<h2 class="gv-rules-family-title">Integrity</h2>
+<table class="gv-check-table">
+<colgroup>
+<col class="gv-check-col-rule" />
+<col class="gv-check-col-evidence" />
+<col class="gv-check-col-status" />
+<col class="gv-check-col-status" />
+<col class="gv-check-col-status" />
+<col class="gv-check-col-status" />
+</colgroup>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Evidence inspected</th>
+<th>PASS</th>
+<th>WARNING</th>
+<th>FAIL</th>
+<th>INFO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<span class="gv-rule-number">R17</span>
+<span class="gv-rule-name">Truthful scale</span>
+</td>
+<td>Scale truthfulness signal</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>Scale is reported truthful.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Not currently used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Scale is reported potentially untruthful.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Scale truthfulness cannot be assessed.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R18</span>
+<span class="gv-rule-name">No distorted baseline</span>
+</td>
+<td>Baseline requirement and zero-baseline signal</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>Required baseline is present, or no zero baseline is required.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Not currently used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>A zero baseline appears required but missing.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Baseline requirement cannot be assessed.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R19</span>
+<span class="gv-rule-name">Avoid misleading encodings</span>
+</td>
+<td>Encoding integrity signal</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>No misleading encoding was reported.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Not currently used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>A misleading encoding was reported.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Encoding integrity cannot be assessed.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R20</span>
+<span class="gv-rule-name">Handle outliers honestly</span>
+</td>
+<td>Outlier detection and outlier handling signal</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>No outliers are reported, or outliers appear handled.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Outliers are present without handling context.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Outlier evidence is unavailable.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R21</span>
+<span class="gv-rule-name">Proportional areas</span>
+</td>
+<td>Area encoding and proportionality signal</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>Area encoding is proportional, or no area encoding is used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Not currently used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Area encoding is reported non-proportional.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Area-encoding evidence is unavailable.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R22</span>
+<span class="gv-rule-name">Uncertainty when needed</span>
+</td>
+<td>Uncertainty need and uncertainty layer signals</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>Uncertainty is shown when needed, or no uncertainty need is reported.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Uncertainty appears needed but missing.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Uncertainty need cannot be assessed.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R23</span>
+<span class="gv-rule-name">Avoid cherry picking</span>
+</td>
+<td>Scale limits, data selection, and context signals</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>No cherry-picking risk is reported, or full context is supplied.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Data selection context may be incomplete.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Data-selection context is unavailable.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R24</span>
+<span class="gv-rule-name">Respect data granularity</span>
+</td>
+<td>Data granularity and geom/data compatibility signal</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>Data granularity is respected.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Visual form may mismatch the data granularity.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Granularity evidence is unavailable.</p>
+</div>
+</td>
+</tr>
+<tr>
+<td>
+<span class="gv-rule-number">R25</span>
+<span class="gv-rule-name">Neutral framing</span>
+</td>
+<td>Title/subtitle wording and framing signal</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-pass">PASS</span>
+<p>Framing is reported neutral.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-warning">WARNING</span>
+<p>Framing is reported non-neutral.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-fail">FAIL</span>
+<p>Not used.</p>
+</div>
+</td>
+<td>
+<div class="gv-check-status-cell">
+<span class="gv-mini-status gv-mini-status-info">INFO</span>
+<p>Framing evidence is unavailable.</p>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+</div>
+<div id="how-legend-clarity-is-interpreted" class="section level2">
+<h2>How legend clarity is interpreted</h2>
+<p>Rule 4 deserves special care because legends are sometimes necessary
+and sometimes redundant.</p>
+<p>GoldenVizR treats a legend as potentially needed when a variable is
+mapped to a legend-producing aesthetic, such as <code>colour</code>,
+<code>fill</code>, <code>shape</code>, <code>linetype</code>,
+<code>alpha</code>, or <code>size</code>. A constant setting outside
+<code>aes()</code>, such as <code>colour = &quot;red&quot;</code>, does not by
+itself require a legend.</p>
+<p>Current behavior:</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Situation</th>
+<th>Current likely status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>No legend evidence is available</td>
+<td><code>INFO</code></td>
+</tr>
+<tr class="even">
+<td>Legend exists and title or labels are available</td>
+<td><code>PASS</code></td>
+</tr>
+<tr class="odd">
+<td>Legend exists but no useful title or labels are available</td>
+<td><code>WARNING</code></td>
+</tr>
+</tbody>
+</table>
+<p>Important limitation: the current Rule 4 implementation does not yet
+fully judge whether a legend title such as <code>factor(cyl)</code> is
+semantically weak. That kind of wording may be technically available but
+still poor for readers. This is a good target for future
+improvement.</p>
+</div>
+<div id="why-some-rules-return-info" class="section level2">
+<h2>Why some rules return INFO</h2>
+<p>Some rules depend on evidence that is not always present in a
+<code>ggplot2</code> object. For example, a plot object may not reveal
+the author’s intent, the full data collection scope, the intended
+audience, or whether a missing uncertainty band is scientifically
+required.</p>
+<p>In those cases, GoldenVizR returns <code>INFO</code> rather than
+making a false claim.</p>
+</div>
+<div id="practical-interpretation" class="section level2">
+<h2>Practical interpretation</h2>
+<p>Use the report as an early review assistant:</p>
+<ul>
+<li>Start with <code>FAIL</code> and <code>WARNING</code> rows.</li>
+<li>Review <code>INFO</code> rows when the chart is important or
+publication-facing.</li>
+<li>Treat <code>PASS</code> as “no issue detected from available
+evidence,” not as a guarantee that the chart is perfect.</li>
+<li>Apply human judgment for context, audience, domain meaning, and
+ethics.</li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

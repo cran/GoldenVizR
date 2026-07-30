@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Annotated GoldenVizR report</title>
+  <style>
+    :root {
+      --bg: #fff7ec;
+      --ink: #3b2b20;
+      --accent: #8a3f24;
+      --line: #d9aa6f;
+      --card: #fffaf2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 46px 64px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .frame {
+      position: relative;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .report-shot {
+      display: block;
+      width: 100%;
+      border: 1px solid #d7ab77;
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(59, 43, 32, 0.12);
+    }
+    .pin {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+    }
+    .pin-1 { left: 27%; top: 7.4%; }
+    .pin-2 { left: 31%; top: 20.8%; }
+    .pin-3 { right: 14%; top: 35.5%; }
+    .pin-4 { left: 25%; top: 42.0%; }
+    .pin-5 { left: 45%; top: 42.0%; }
+    .pin-6 { left: 62%; top: 42.0%; }
+    .pin-7 { left: 31%; top: 56.5%; }
+    .notes {
+      max-width: 1280px;
+      margin: 34px auto 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px 28px;
+    }
+    .note {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 12px;
+      min-height: 86px;
+      padding: 16px 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .note-number {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .note-title {
+      margin: 0 0 4px;
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+    .note-text {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.25;
+    }
+    .wide { grid-column: span 2; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <img class="report-shot" src="goldenviz-report-expanded.png" alt="Expanded GoldenVizR HTML report">
+    <span class="pin pin-1">1</span>
+    <span class="pin pin-2">2</span>
+    <span class="pin pin-3">3</span>
+    <span class="pin pin-4">4</span>
+    <span class="pin pin-5">5</span>
+    <span class="pin pin-6">6</span>
+    <span class="pin pin-7">7</span>
+  </div>
+  <section class="notes" aria-label="Annotated report guide">
+    <article class="note">
+      <span class="note-number">1</span>
+      <div>
+        <p class="note-title">Report header</p>
+        <p class="note-text">Identifies the GoldenVizR audit and confirms that this is visual QA for the 25 Golden Rules.</p>
+      </div>
+    </article>
+    <article class="note">
+      <span class="note-number">2</span>
+      <div>
+        <p class="note-title">Summary badges</p>
+        <p class="note-text">Shows checked rules and quick counts for PASS, WARNING, FAIL, and INFO.</p>
+      </div>
+    </article>
+    <article class="note">
+      <span class="note-number">3</span>
+      <div>
+        <p class="note-title">Expandable sections</p>
+        <p class="note-text">Sections expand or collapse so users can focus on issues first and open passed checks when needed.</p>
+      </div>
+    </article>
+    <article class="note">
+      <span class="note-number">4</span>
+      <div>
+        <p class="note-title">Rule column</p>
+        <p class="note-text">Shows the rule id and the name of the visualization rule being checked.</p>
+      </div>
+    </article>
+    <article class="note">
+      <span class="note-number">5</span>
+      <div>
+        <p class="note-title">Status column</p>
+        <p class="note-text">Separates PASS, WARNING, FAIL, and INFO into a stable column for quick scanning.</p>
+      </div>
+    </article>
+    <article class="note">
+      <span class="note-number">6</span>
+      <div>
+        <p class="note-title">Assessment message</p>
+        <p class="note-text">Explains what GoldenVizR found and why the rule needs attention or passed.</p>
+      </div>
+    </article>
+    <article class="note wide">
+      <span class="note-number">7</span>
+      <div>
+        <p class="note-title">Passed checks collapsed by default</p>
+        <p class="note-text">The report keeps the page compact while preserving access to the full rule table.</p>
+      </div>
+    </article>
+  </section>
+</body>
+</html>

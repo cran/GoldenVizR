@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<style>body{background-color:white;}</style>
+
+  <style>
+    .gv-report {
+      box-sizing: border-box;
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px;
+      background: #f6f7f9;
+      color: #1f2937;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    .gv-report * { box-sizing: border-box; }
+    .gv-card {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+    .gv-header {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .gv-header h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+    .gv-header p {
+      margin: 6px 0 0;
+      color: #6b7280;
+      font-size: 15px;
+    }
+    .gv-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 24px;
+    }
+    .gv-chip, .gv-status {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #d1d5db;
+      border-radius: 999px;
+      padding: 5px 10px;
+      background: #f9fafb;
+      color: #374151;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .gv-section-details {
+      margin-top: 24px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .gv-section-details summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid #edf0f3;
+      list-style: none;
+      background: #fbfcfe;
+    }
+    .gv-section-details summary::-webkit-details-marker { display: none; }
+    .gv-section-title {
+      color: #111827;
+      font-size: 17px;
+      line-height: 1.3;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+    .gv-section-count {
+      color: #6b7280;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .gv-section-body { padding: 0; }
+    .gv-empty {
+      margin: 0;
+      padding: 16px;
+      color: #6b7280;
+      font-size: 14px;
+    }
+    .gv-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .gv-table th,
+    .gv-table td {
+      padding: 13px 14px;
+      border-top: 1px solid #edf0f3;
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .gv-table tr:first-child th { border-top: 0; }
+    .gv-table th {
+      color: #4b5563;
+      background: #f9fafb;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+    .gv-col-rule { width: 34%; }
+    .gv-col-status { width: 116px; }
+    .gv-col-family { width: 150px; }
+    .gv-rule-id-pill {
+      display: inline-flex;
+      min-width: 36px;
+      justify-content: center;
+      margin-right: 8px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #111827;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .gv-rule-name {
+      color: #111827;
+      font-weight: 700;
+    }
+    .gv-family-name {
+      color: #4b5563;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .gv-rule-message-cell {
+      margin: 0;
+      color: #4b5563;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .gv-row-pass { background: #f7fdf9; }
+    .gv-row-warning { background: #fffbeb; }
+    .gv-row-fail { background: #fef2f2; }
+    .gv-row-info { background: #f8fafc; }
+    .gv-status-pass { border-color: #bbf7d0; background: #dcfce7; color: #166534; }
+    .gv-status-warning { border-color: #fed7aa; background: #ffedd5; color: #9a3412; }
+    .gv-status-fail { border-color: #fecaca; background: #fee2e2; color: #991b1b; }
+    .gv-status-info { border-color: #bfdbfe; background: #dbeafe; color: #1e40af; }
+    @media (max-width: 640px) {
+      .gv-report { padding: 16px; }
+      .gv-card { padding: 18px; border-radius: 10px; }
+      .gv-header { display: block; }
+      .gv-header .gv-status { margin-top: 12px; }
+      .gv-table { table-layout: auto; }
+      .gv-col-family { display: none; }
+      .gv-table th:nth-child(3),
+      .gv-table td:nth-child(3) { display: none; }
+    }
+  </style>
+</head>
+<body>
+<main class="gv-report">
+  <section class="gv-card">
+    <div class="gv-header">
+      <div>
+        <h1>GoldenVizR report</h1>
+        <p>Visual QA for the 25 Golden Rules</p>
+      </div>
+      <span class="gv-status gv-status-warning">WARNING</span>
+    </div>
+    <div class="gv-chips">
+      <span class="gv-chip">Checked: 25</span>
+      <span class="gv-chip gv-status-pass">PASS: 21</span>
+      <span class="gv-chip gv-status-warning">WARNING: 1</span>
+      <span class="gv-chip gv-status-fail">FAIL: 0</span>
+      <span class="gv-chip gv-status-info">INFO: 3</span>
+    </div>
+    <details class="gv-section-details" open="open">
+      <summary>
+        <span class="gv-section-title">Needs attention</span>
+        <span class="gv-section-count">1 rule</span>
+      </summary>
+      <div class="gv-section-body">
+        <table class="gv-table">
+          <colgroup>
+            <col class="gv-col-rule"/>
+            <col class="gv-col-status"/>
+            <col class="gv-col-family"/>
+            <col/>
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>Status</th>
+              <th>Family</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="gv-row-warning">
+              <td>
+                <span class="gv-rule-id-pill">R23</span>
+                <span class="gv-rule-name">Avoid cherry picking</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-warning">WARNING</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Integrity</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">Data selection context may be incomplete.</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <details class="gv-section-details">
+      <summary>
+        <span class="gv-section-title">Passed checks</span>
+        <span class="gv-section-count">21 rules</span>
+      </summary>
+      <div class="gv-section-body">
+        <table class="gv-table">
+          <colgroup>
+            <col class="gv-col-rule"/>
+            <col class="gv-col-status"/>
+            <col class="gv-col-family"/>
+            <col/>
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>Status</th>
+              <th>Family</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R1</span>
+                <span class="gv-rule-name">Clear title</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Completeness</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">Title text is present.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R2</span>
+                <span class="gv-rule-name">Axis labels</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Completeness</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">Both axis labels are present.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R3</span>
+                <span class="gv-rule-name">Missing values and gaps</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Completeness</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">No missing values or gaps were reported.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R6</span>
+                <span class="gv-rule-name">Annotation for key message</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Completeness</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">No annotation need was reported.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R7</span>
+                <span class="gv-rule-name">Readable text</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Readability</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">Text size appears readable.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R8</span>
+                <span class="gv-rule-name">Accessible color choices</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Readability</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">Color choices were reported as accessible.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R9</span>
+                <span class="gv-rule-name">Avoid clutter</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Readability</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">No high clutter signal was reported.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R10</span>
+                <span class="gv-rule-name">Grid and guide balance</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Readability</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">Grid or guide information was supplied.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R11</span>
+                <span class="gv-rule-name">Consistent formatting</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Readability</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">Formatting was reported as consistent.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R12</span>
+                <span class="gv-rule-name">Appropriate chart type</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Readability</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">Chart type information was supplied.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R13</span>
+                <span class="gv-rule-name">Readable scale labels</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Readability</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">Scale label information appears readable.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R14</span>
+                <span class="gv-rule-name">Overplotting management</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Readability</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">No overplotting signal was reported.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R16</span>
+                <span class="gv-rule-name">Visual hierarchy</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Readability</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">Visual hierarchy information was supplied.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R17</span>
+                <span class="gv-rule-name">Truthful scale</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Integrity</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">Scale was reported as truthful.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R18</span>
+                <span class="gv-rule-name">No distorted baseline</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Integrity</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">No zero-baseline requirement was reported.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R19</span>
+                <span class="gv-rule-name">Avoid misleading encodings</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Integrity</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">No misleading encoding was reported.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R20</span>
+                <span class="gv-rule-name">Handle outliers honestly</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Integrity</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">No outliers were reported.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R21</span>
+                <span class="gv-rule-name">Proportional areas</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Integrity</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">No area encoding was reported.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R22</span>
+                <span class="gv-rule-name">Uncertainty when needed</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Integrity</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">No uncertainty display need was reported.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R24</span>
+                <span class="gv-rule-name">Respect data granularity</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Integrity</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">Data granularity was reported as respected.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-pass">
+              <td>
+                <span class="gv-rule-id-pill">R25</span>
+                <span class="gv-rule-name">Neutral framing</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-pass">PASS</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Integrity</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">Framing was reported as neutral.</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <details class="gv-section-details">
+      <summary>
+        <span class="gv-section-title">Info / not assessed</span>
+        <span class="gv-section-count">3 rules</span>
+      </summary>
+      <div class="gv-section-body">
+        <table class="gv-table">
+          <colgroup>
+            <col class="gv-col-rule"/>
+            <col class="gv-col-status"/>
+            <col class="gv-col-family"/>
+            <col/>
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>Status</th>
+              <th>Family</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="gv-row-info">
+              <td>
+                <span class="gv-rule-id-pill">R4</span>
+                <span class="gv-rule-name">Legend clarity</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-info">INFO</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Completeness</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">No legend information was supplied.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-info">
+              <td>
+                <span class="gv-rule-id-pill">R5</span>
+                <span class="gv-rule-name">Source and context</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-info">INFO</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Completeness</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">Source and context fields were not supplied.</p>
+              </td>
+            </tr>
+            <tr class="gv-row-info">
+              <td>
+                <span class="gv-rule-id-pill">R15</span>
+                <span class="gv-rule-name">Direct labeling when useful</span>
+              </td>
+              <td>
+                <span class="gv-status gv-status-info">INFO</span>
+              </td>
+              <td>
+                <span class="gv-family-name">Readability</span>
+              </td>
+              <td>
+                <p class="gv-rule-message-cell">Direct-labeling need was not supplied.</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+</main>
+</body>
+</html>
